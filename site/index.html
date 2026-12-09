@@ -11,6 +11,24 @@
   <header><p>DOSI · Laboratório de CI/CD</p><h1>Projetos da turma</h1>
     <p id="apresentacao">Um espaço para descobrir o trabalho da turma.</p></header>
   <main>
+      <h2>Adicionar projeto</h2>
+
+      <form id="form-projeto">
+        <label for="titulo-projeto">Título</label>
+        <input id="titulo-projeto" type="text" placeholder="Nome do projeto">
+
+        <label for="categoria-projeto">Categoria</label>
+        <input id="categoria-projeto" type="text" placeholder="Ex.: Web">
+
+        <label for="estado-projeto">Estado</label>
+        <select id="estado-projeto">
+          <option value="Em curso">Em curso</option>
+          <option value="Concluído">Concluído</option>
+        </select>
+
+        <button type="submit">Adicionar projeto</button>
+      </form>
+      
     <label for="pesquisa">Pesquisar por título</label>
     <input id="pesquisa" type="search" placeholder="Por exemplo, agenda">
     <p id="total" aria-live="polite"></p>
