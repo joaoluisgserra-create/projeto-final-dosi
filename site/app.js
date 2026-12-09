@@ -4,6 +4,10 @@ const pesquisa = document.querySelector('#pesquisa');
 const lista = document.querySelector('#projetos');
 const total = document.querySelector('#total');
 const vazio = document.querySelector('#vazio');
+const formulario = document.querySelector('#form-projeto');
+const campoTitulo = document.querySelector('#titulo-projeto');
+const campoCategoria = document.querySelector('#categoria-projeto');
+const campoEstado = document.querySelector('#estado-projeto');
 
 function apresentar() {
   const encontrados = filtrarProjetos(projetos, pesquisa.value);
@@ -13,9 +17,17 @@ function apresentar() {
     const artigo = document.createElement('article');
     const titulo = document.createElement('h2');
     const detalhe = document.createElement('p');
+    const botaoRemover = document.createElement('button');
     titulo.textContent = projeto.titulo;
     detalhe.textContent = projeto.categoria + ' · ' + projeto.estado;
-    artigo.append(titulo, detalhe);
+    botaoRemover.textContent = 'Remover';
+      botaoRemover.addEventListener('click', () => {
+      const indice = projetos.indexOf(projeto);
+      projetos.splice(indice, 1);
+      apresentar();
+    });
+
+    artigo.append(titulo, detalhe, botaoRemover);
     lista.append(artigo);
   }
 
@@ -24,6 +36,22 @@ function apresentar() {
 }
 
 pesquisa.addEventListener('input', apresentar);
+
+formulario.addEventListener('submit', (evento) => {
+  evento.preventDefault();
+
+  const novoProjeto = {
+    titulo: campoTitulo.value.trim(),
+    categoria: campoCategoria.value.trim(),
+    estado: campoEstado.value
+  };
+
+  projetos.push(novoProjeto);
+
+  formulario.reset();
+  apresentar();
+});
+
 apresentar();
 
 fetch('./versao.json', { cache: 'no-store' })
