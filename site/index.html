@@ -13,7 +13,7 @@
   <main>
       <h2>Adicionar projeto</h2>
 
-      <form id="form-projeto">
+      <form id="form-projeto" novalidate>
         <label for="titulo-projeto">Título</label>
         <input id="titulo-projeto" type="text" placeholder="Nome do projeto">
 
@@ -27,6 +27,7 @@
         </select>
 
         <button type="submit">Adicionar projeto</button>
+        <p id="mensagem-formulario" role="alert" aria-live="polite"></p>
       </form>
       
     <label for="pesquisa">Pesquisar por título</label>
