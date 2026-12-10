@@ -14,3 +14,37 @@ export function filtrarProjetos(lista, termo = '') {
 export function contarProjetos(lista) {
   return lista.length;
 }
+
+export function adicionarProjeto(lista, projeto) {
+  if (
+    projeto === null ||
+    typeof projeto !== 'object' ||
+    typeof projeto.titulo !== 'string' ||
+    projeto.titulo.trim() === '' ||
+    typeof projeto.categoria !== 'string' ||
+    projeto.categoria.trim() === '' ||
+    typeof projeto.estado !== 'string' ||
+    ['Em curso', 'Concluído'].includes(projeto.estado) === false
+  ) {
+    return false;
+  }
+
+  lista.push({
+    titulo: projeto.titulo.trim(),
+    categoria: projeto.categoria.trim(),
+    estado: projeto.estado
+  });
+
+  return true;
+}
+
+export function removerProjeto(lista, projeto) {
+  const indice = lista.indexOf(projeto);
+
+  if (indice === -1) {
+    return false;
+  }
+
+  lista.splice(indice, 1);
+  return true;
+}
