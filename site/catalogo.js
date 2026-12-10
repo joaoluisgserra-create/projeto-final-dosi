@@ -4,6 +4,11 @@ export const projetos = [
   { titulo: 'Portal de eventos', categoria: 'Web', estado: 'Em curso' }
 ];
 
+export const LIMITE_TITULO = 100;
+export const TAMANHO_MINIMO_TITULO = 60;
+export const LIMITE_CATEGORIA = 30;
+export const TAMANHO_MINIMO_CATEGORIA = 20;
+
 export function filtrarProjetos(lista, termo = '') {
   const pesquisa = termo.trim().toLocaleLowerCase('pt-PT');
   return lista.filter((projeto) =>
@@ -24,10 +29,22 @@ export function obterErroProjeto(projeto) {
 
   if (typeof projeto.titulo !== 'string' || projeto.titulo.trim() === '') {
     erros.push('o título');
+  } else if (projeto.titulo.trim().length < TAMANHO_MINIMO_TITULO) {
+    erros.push('um título com pelo menos ' + TAMANHO_MINIMO_TITULO + ' caracteres');
+  } else if (projeto.titulo.trim().length > LIMITE_TITULO) {
+    erros.push('um título com no máximo ' + LIMITE_TITULO + ' caracteres');
   }
 
   if (typeof projeto.categoria !== 'string' || projeto.categoria.trim() === '') {
     erros.push('a categoria');
+  } else if (projeto.categoria.trim().length < TAMANHO_MINIMO_CATEGORIA) {
+    erros.push(
+      'uma categoria com pelo menos ' + TAMANHO_MINIMO_CATEGORIA + ' caracteres'
+    );
+  } else if (projeto.categoria.trim().length > LIMITE_CATEGORIA) {
+    erros.push(
+      'uma categoria com no máximo ' + LIMITE_CATEGORIA + ' caracteres'
+    );
   }
 
   if (
