@@ -7,6 +7,10 @@ import {
   projetos,
   adicionarProjeto,
   obterErroProjeto,
+  LIMITE_TITULO,
+  TAMANHO_MINIMO_TITULO,
+  LIMITE_CATEGORIA,
+  TAMANHO_MINIMO_CATEGORIA,
   removerProjeto
 } from '../site/catalogo.js';
 
@@ -47,8 +51,8 @@ test('o HTML contém os elementos usados pela aplicação', async () => {
 test('adiciona um projeto válido', () => {
   const lista = [];
   const projeto = {
-    titulo: 'Novo projeto',
-    categoria: 'Web',
+    titulo: 'A'.repeat(TAMANHO_MINIMO_TITULO),
+    categoria: 'C'.repeat(TAMANHO_MINIMO_CATEGORIA),
     estado: 'Em curso'
   };
 
@@ -84,6 +88,82 @@ test('rejeita um projeto com estado inválido', () => {
   assert.equal(adicionarProjeto(lista, projeto), false);
   assert.equal(lista.length, 0);
   assert.match(obterErroProjeto(projeto), /estado válido/i);
+});
+
+test('aceita um título com o número máximo de caracteres', () => {
+  const lista = [];
+  const projeto = {
+    titulo: 'A'.repeat(LIMITE_TITULO),
+    categoria: 'C'.repeat(LIMITE_CATEGORIA),
+    estado: 'Em curso'
+  };
+
+  assert.equal(adicionarProjeto(lista, projeto), true);
+  assert.equal(lista.length, 1);
+});
+
+test('rejeita um título abaixo do número mínimo de caracteres', () => {
+  const lista = [];
+  const projeto = {
+    titulo: 'A'.repeat(TAMANHO_MINIMO_TITULO - 1),
+    categoria: 'Web',
+    estado: 'Em curso'
+  };
+
+  assert.equal(adicionarProjeto(lista, projeto), false);
+  assert.equal(lista.length, 0);
+  assert.match(obterErroProjeto(projeto), /pelo menos 60 caracteres/i);
+});
+
+test('rejeita um título acima do número máximo de caracteres', () => {
+  const lista = [];
+  const projeto = {
+    titulo: 'A'.repeat(LIMITE_TITULO + 1),
+    categoria: 'Web',
+    estado: 'Em curso'
+  };
+
+  assert.equal(adicionarProjeto(lista, projeto), false);
+  assert.equal(lista.length, 0);
+  assert.match(obterErroProjeto(projeto), /no máximo 100 caracteres/i);
+});
+
+test('rejeita uma categoria abaixo do número mínimo de caracteres', () => {
+  const lista = [];
+  const projeto = {
+    titulo: 'A'.repeat(TAMANHO_MINIMO_TITULO),
+    categoria: 'C'.repeat(TAMANHO_MINIMO_CATEGORIA - 1),
+    estado: 'Em curso'
+  };
+
+  assert.equal(adicionarProjeto(lista, projeto), false);
+  assert.equal(lista.length, 0);
+  assert.match(obterErroProjeto(projeto), /pelo menos 20 caracteres/i);
+});
+
+test('aceita uma categoria com o número máximo de caracteres', () => {
+  const lista = [];
+  const projeto = {
+    titulo: 'A'.repeat(TAMANHO_MINIMO_TITULO),
+    categoria: 'C'.repeat(LIMITE_CATEGORIA),
+    estado: 'Em curso'
+  };
+
+  assert.equal(adicionarProjeto(lista, projeto), true);
+  assert.equal(lista.length, 1);
+});
+
+test('rejeita uma categoria acima do número máximo de caracteres', () => {
+  const lista = [];
+  const projeto = {
+    titulo: 'A'.repeat(TAMANHO_MINIMO_TITULO),
+    categoria: 'C'.repeat(LIMITE_CATEGORIA + 1),
+    estado: 'Em curso'
+  };
+
+  assert.equal(adicionarProjeto(lista, projeto), false);
+  assert.equal(lista.length, 0);
+  assert.match(obterErroProjeto(projeto), /no máximo 30 caracteres/i);
 });
 
 test('remove o último projeto da lista', () => {
