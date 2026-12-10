@@ -1,4 +1,12 @@
-import { projetos, filtrarProjetos, contarProjetos } from './catalogo.js';
+import {
+  projetos,
+  filtrarProjetos,
+  contarProjetos,
+  adicionarProjeto,
+  obterErroProjeto,
+  removerProjeto
+} from './catalogo.js';
+
 
 const pesquisa = document.querySelector('#pesquisa');
 const lista = document.querySelector('#projetos');
@@ -8,6 +16,7 @@ const formulario = document.querySelector('#form-projeto');
 const campoTitulo = document.querySelector('#titulo-projeto');
 const campoCategoria = document.querySelector('#categoria-projeto');
 const campoEstado = document.querySelector('#estado-projeto');
+const mensagemFormulario = document.querySelector('#mensagem-formulario');
 
 function apresentar() {
   const encontrados = filtrarProjetos(projetos, pesquisa.value);
@@ -41,13 +50,20 @@ formulario.addEventListener('submit', (evento) => {
   evento.preventDefault();
 
   const novoProjeto = {
-    titulo: campoTitulo.value.trim(),
-    categoria: campoCategoria.value.trim(),
+    titulo: campoTitulo.value,
+    categoria: campoCategoria.value,
     estado: campoEstado.value
   };
 
-  projetos.push(novoProjeto);
+  const erroProjeto = obterErroProjeto(novoProjeto);
 
+  if (erroProjeto !== '') {
+    mensagemFormulario.textContent = erroProjeto;
+    return;
+  }
+
+  adicionarProjeto(projetos, novoProjeto);
+  mensagemFormulario.textContent = '';
   formulario.reset();
   apresentar();
 });
