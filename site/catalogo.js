@@ -1,13 +1,30 @@
 export const projetos = [
-  { titulo: 'Portefólio digital', categoria: 'Web', estado: 'Concluído' },
-  { titulo: 'Agenda da turma', categoria: 'JavaScript', estado: 'Em curso' },
-  { titulo: 'Portal de eventos', categoria: 'Web', estado: 'Em curso' }
+  {
+    titulo: 'Portefólio digital',
+    categoria: 'Web',
+    estado: 'Concluído',
+    descricao: 'Portefólio pessoal com os trabalhos e competências do estudante.'
+  },
+  {
+    titulo: 'Agenda da turma',
+    categoria: 'JavaScript',
+    estado: 'Em curso',
+    descricao: 'Agenda colaborativa para organizar atividades e prazos da turma.'
+  },
+  {
+    titulo: 'Portal de eventos',
+    categoria: 'Web',
+    estado: 'Em curso',
+    descricao: 'Portal para consultar e divulgar eventos ligados à escola.'
+  }
 ];
 
 export const LIMITE_TITULO = 100;
 export const TAMANHO_MINIMO_TITULO = 60;
 export const LIMITE_CATEGORIA = 30;
 export const TAMANHO_MINIMO_CATEGORIA = 20;
+export const LIMITE_DESCRICAO = 200;
+export const TAMANHO_MINIMO_DESCRICAO = 20;
 
 export function filtrarProjetos(lista, termo = '') {
   const pesquisa = termo.trim().toLocaleLowerCase('pt-PT');
@@ -54,6 +71,22 @@ export function obterErroProjeto(projeto) {
     erros.push('um estado válido');
   }
 
+  if (projeto.descricao !== undefined && projeto.descricao !== '') {
+    if (typeof projeto.descricao !== 'string' || projeto.descricao.trim() === '') {
+      erros.push('uma descrição não vazia ou nenhuma descrição');
+    } else if (projeto.descricao.trim().length < TAMANHO_MINIMO_DESCRICAO) {
+      erros.push(
+        'uma descrição com pelo menos ' +
+          TAMANHO_MINIMO_DESCRICAO +
+          ' caracteres'
+      );
+    } else if (projeto.descricao.trim().length > LIMITE_DESCRICAO) {
+      erros.push(
+        'uma descrição com no máximo ' + LIMITE_DESCRICAO + ' caracteres'
+      );
+    }
+  }
+
   if (erros.length > 0) {
     return 'Preenche corretamente ' + erros.join(', ') + '.';
   }
@@ -69,7 +102,10 @@ export function adicionarProjeto(lista, projeto) {
   lista.push({
     titulo: projeto.titulo.trim(),
     categoria: projeto.categoria.trim(),
-    estado: projeto.estado
+    estado: projeto.estado,
+    descricao: typeof projeto.descricao === 'string'
+      ? projeto.descricao.trim()
+      : ''
   });
 
   return true;
