@@ -15,6 +15,7 @@ const vazio = document.querySelector('#vazio');
 const formulario = document.querySelector('#form-projeto');
 const campoTitulo = document.querySelector('#titulo-projeto');
 const campoCategoria = document.querySelector('#categoria-projeto');
+const campoDescricao = document.querySelector('#descricao-projeto');
 const campoEstado = document.querySelector('#estado-projeto');
 const mensagemFormulario = document.querySelector('#mensagem-formulario');
 
@@ -26,17 +27,23 @@ function apresentar() {
     const artigo = document.createElement('article');
     const titulo = document.createElement('h2');
     const detalhe = document.createElement('p');
+    const descricao = document.createElement('p');
     const botaoRemover = document.createElement('button');
     titulo.textContent = projeto.titulo;
     detalhe.textContent = projeto.categoria + ' · ' + projeto.estado;
+    descricao.textContent = projeto.descricao;
     botaoRemover.textContent = 'Remover';
-      botaoRemover.addEventListener('click', () => {
+    botaoRemover.addEventListener('click', () => {
       const indice = projetos.indexOf(projeto);
       projetos.splice(indice, 1);
       apresentar();
     });
 
-    artigo.append(titulo, detalhe, botaoRemover);
+    artigo.append(titulo, detalhe);
+    if (projeto.descricao !== '') {
+      artigo.append(descricao);
+    }
+    artigo.append(botaoRemover);
     lista.append(artigo);
   }
 
@@ -52,6 +59,7 @@ formulario.addEventListener('submit', (evento) => {
   const novoProjeto = {
     titulo: campoTitulo.value,
     categoria: campoCategoria.value,
+    descricao: campoDescricao.value,
     estado: campoEstado.value
   };
 

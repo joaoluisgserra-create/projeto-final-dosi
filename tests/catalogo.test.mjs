@@ -11,6 +11,8 @@ import {
   TAMANHO_MINIMO_TITULO,
   LIMITE_CATEGORIA,
   TAMANHO_MINIMO_CATEGORIA,
+  LIMITE_DESCRICAO,
+  TAMANHO_MINIMO_DESCRICAO,
   removerProjeto
 } from '../site/catalogo.js';
 
@@ -42,7 +44,7 @@ test('a pesquisa mantém a lista original', () => {
 
 test('o HTML contém os elementos usados pela aplicação', async () => {
   const html = await readFile(new URL('../site/index.html', import.meta.url), 'utf8');
-  for (const id of ['pesquisa', 'projetos', 'total', 'vazio', 'versao']) {
+  for (const id of ['pesquisa', 'projetos', 'total', 'vazio', 'versao', 'descricao-projeto']) {
     assert.ok(html.includes('id="' + id + '"'), 'Elemento em falta: ' + id);
   }
   assert.ok(html.includes('lang="pt-PT"'));
@@ -100,6 +102,73 @@ test('aceita um título com o número máximo de caracteres', () => {
 
   assert.equal(adicionarProjeto(lista, projeto), true);
   assert.equal(lista.length, 1);
+});
+
+test('aceita um projeto sem descrição', () => {
+  const lista = [];
+  const projeto = {
+    titulo: 'A'.repeat(TAMANHO_MINIMO_TITULO),
+    categoria: 'C'.repeat(TAMANHO_MINIMO_CATEGORIA),
+    estado: 'Em curso'
+  };
+
+  assert.equal(adicionarProjeto(lista, projeto), true);
+  assert.equal(lista[0].descricao, '');
+});
+
+test('rejeita uma descrição com apenas espaços', () => {
+  const lista = [];
+  const projeto = {
+    titulo: 'A'.repeat(TAMANHO_MINIMO_TITULO),
+    categoria: 'C'.repeat(TAMANHO_MINIMO_CATEGORIA),
+    estado: 'Em curso',
+    descricao: '   '
+  };
+
+  assert.equal(adicionarProjeto(lista, projeto), false);
+  assert.equal(lista.length, 0);
+  assert.match(obterErroProjeto(projeto), /descrição não vazia/i);
+});
+
+test('rejeita uma descrição abaixo do número mínimo de caracteres', () => {
+  const lista = [];
+  const projeto = {
+    titulo: 'A'.repeat(TAMANHO_MINIMO_TITULO),
+    categoria: 'C'.repeat(TAMANHO_MINIMO_CATEGORIA),
+    estado: 'Em curso',
+    descricao: 'D'.repeat(TAMANHO_MINIMO_DESCRICAO - 1)
+  };
+
+  assert.equal(adicionarProjeto(lista, projeto), false);
+  assert.equal(lista.length, 0);
+  assert.match(obterErroProjeto(projeto), /pelo menos 20 caracteres/i);
+});
+
+test('aceita e apara uma descrição com o número máximo de caracteres', () => {
+  const lista = [];
+  const projeto = {
+    titulo: 'A'.repeat(TAMANHO_MINIMO_TITULO),
+    categoria: 'C'.repeat(TAMANHO_MINIMO_CATEGORIA),
+    estado: 'Em curso',
+    descricao: ' ' + 'D'.repeat(LIMITE_DESCRICAO) + ' '
+  };
+
+  assert.equal(adicionarProjeto(lista, projeto), true);
+  assert.equal(lista[0].descricao.length, LIMITE_DESCRICAO);
+});
+
+test('rejeita uma descrição acima do número máximo de caracteres', () => {
+  const lista = [];
+  const projeto = {
+    titulo: 'A'.repeat(TAMANHO_MINIMO_TITULO),
+    categoria: 'C'.repeat(TAMANHO_MINIMO_CATEGORIA),
+    estado: 'Em curso',
+    descricao: 'D'.repeat(LIMITE_DESCRICAO + 1)
+  };
+
+  assert.equal(adicionarProjeto(lista, projeto), false);
+  assert.equal(lista.length, 0);
+  assert.match(obterErroProjeto(projeto), /no máximo 200 caracteres/i);
 });
 
 test('rejeita um título abaixo do número mínimo de caracteres', () => {
