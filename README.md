@@ -393,3 +393,11 @@ A utilização do GitHub Actions, Docker, GHCR e máquinas virtuais Alpine permi
 A proteção da branch `main` reforça o processo de colaboração, exigindo revisão por outro elemento e aprovação da pipeline antes da integração das alterações.
 
 As experiências finais e a preparação das evidências permitirão completar a validação e a entrega do projeto.
+
+## Experiência A — Falha na validação CI
+
+Foi introduzida intencionalmente uma alteração incorreta na função `contarProjetos`, provocando a falha do teste automático de contagem.
+
+A pipeline GitHub Actions detetou a falha no job `validar`, impedindo a validação da Pull Request.
+
+Após a correção da função, os 22 testes automáticos passaram novamente.
