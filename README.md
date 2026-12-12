@@ -1,43 +1,395 @@
-# Bloco 08 — Portal com integração e deploy contínuos
+# Projeto Final DOSI08 — Portal da Turma
 
-Aplicação estática em HTML, CSS e JavaScript. O catálogo pode ser pesquisado por título. O projeto não depende de pacotes npm externos.
+## 1. Objetivo
 
-Siga a Ficha de Trabalho 08. Trabalhe no VS Code no seu computador e use a consola do VirtualBox para os comandos destinados à VM Alpine.
+O objetivo deste projeto é desenvolver e disponibilizar um portal web, utilizando ferramentas e práticas de DevOps para automatizar a validação, construção, publicação e atualização da aplicação.
 
-## Ficheiros
+A solução utiliza GitHub Actions para executar a pipeline CI/CD, Docker para construir e executar a aplicação e GitHub Container Registry (GHCR) para armazenar as imagens.
 
-- site — aplicação que os alunos completam e alteram.
-- tests — testes de contagem, pesquisa e estrutura HTML.
-- scripts — servidor de desenvolvimento e construção da pasta dist.
-- Dockerfile e nginx.conf — imagem multi-stage e servidor do site.
-- pipeline/ci-cd.yml — workflow a copiar para .github/workflows/ci-cd.yml no passo indicado.
-- compose.vm.yaml — execução da imagem selecionada na VM.
-- vm — configuração da verificação periódica e publicação automática.
-- registo.md — evidências a guardar.
+A aplicação foi preparada para funcionar em máquinas virtuais com Alpine Linux, permitindo a atualização automática sempre que é publicada uma nova versão na branch `main`.
 
-## Comandos no computador do aluno
+## 2. Funcionalidades
 
-Use Node.js 24 ou posterior.
+O projeto disponibiliza um portal web para apresentar os conteúdos da turma.
 
-    npm run dev
-    npm run check
-    npm test
-    npm run build
+A aplicação inclui funcionalidades implementadas no âmbito do projeto e testes automáticos para verificar o seu funcionamento.
 
-O servidor abre em http://127.0.0.1:8080. A construção gera dist/versao.json. A pasta dist é recriada e não é guardada no Git.
+A validação da aplicação é realizada automaticamente através da pipeline CI/CD.
 
-## Decisão de arquitetura
+## 3. Arquitetura e tecnologias
 
-O GitHub Actions executa os testes e publica a imagem no GitHub Container Registry. A VM Alpine descarrega a imagem aprovada e publica-a através de Docker Compose. A consulta ao registo acontece em cada minuto. O GitHub mostra o resultado da CI e da entrega da imagem. O registo da VM e o pedido HTTP confirmam o deploy.
+### 3.1. Tecnologias utilizadas
 
-O laboratório usa um repositório público com conteúdo fictício e um pacote público. O pacote começa privado e é necessário alterar a sua visibilidade nas definições do pacote depois da primeira publicação. A ficha explica o procedimento.
+- Git e GitHub — controlo de versões e colaboração.
+- GitHub Actions — automatização da pipeline CI/CD.
+- Node.js — execução das verificações, testes e construção.
+- Docker — construção e execução de contentores.
+- Docker Compose — gestão do serviço.
+- GitHub Container Registry — armazenamento das imagens Docker.
+- Alpine Linux — sistema operativo das máquinas virtuais.
+- Nginx — disponibilização do portal através de HTTP.
 
-Os comandos de configuração da VM são executados como root numa VM individual ou de um grupo. Um único daemon Docker com acesso de administrador não separa alunos numa VM partilhada.
+### 3.2. Estrutura de pastas
 
-A VM usa a placa 1 em Bridged Adapter e DHCP. Registe o IPv4 com ip -4 addr show. A publicação usa 0.0.0.0:8088:80. No computador, abra http://IP_VM08:8088 com o IP real da VM; na VM, curl para 127.0.0.1:8088 mantém a verificação local. Não configure encaminhamento de portas. Se já existia publicação automática, volte a executar sh vm/configurar.sh com o nome da imagem: o script conserva a imagem em serviço e aplica a nova ligação de rede.
+```text
+projeto-final-dosi/
+├── .github/
+│   └── workflows/
+│       └── ci-cd.yml
+├── site/
+├── scripts/
+├── tests/
+├── vm/
+│   ├── atualizar.sh
+│   └── configurar.sh
+├── Dockerfile
+├── compose.vm.yaml
+├── nginx.conf
+├── package.json
+└── README.md
+```
 
-## Referências
+### 3.3. Requisitos
 
-- https://wiki.alpinelinux.org/wiki/Docker
-- https://docs.github.com/en/actions/tutorials/publish-packages/publish-docker-images
-- https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry
+- Git.
+- Node.js 24 ou superior.
+- Docker.
+- Docker Compose.
+- Uma máquina Linux com suporte a Docker.
+- Acesso ao GitHub e ao GitHub Container Registry.
+- Ligação à Internet para obter as imagens publicadas.
+
+## 4. Execução e testes
+
+Na pasta do projeto, executar:
+
+```bash
+npm run check
+npm test
+npm run build
+```
+
+Os comandos permitem, respetivamente:
+
+- Verificar a sintaxe dos ficheiros JavaScript.
+- Executar os testes automáticos.
+- Construir a aplicação.
+
+Para executar a aplicação em modo de desenvolvimento:
+
+```bash
+npm run dev
+```
+
+## 5. Pipeline CI/CD
+
+A pipeline está definida no ficheiro:
+
+```text
+.github/workflows/ci-cd.yml
+```
+
+Está organizada em dois trabalhos.
+
+### 5.1. Validação
+
+O trabalho `validar` executa:
+
+1. Verificação da sintaxe JavaScript.
+2. Testes automáticos.
+3. Construção da aplicação.
+
+### 5.2. Publicação da imagem
+
+O trabalho `publicar-imagem` constrói e publica a imagem Docker no GHCR após alterações integradas na branch `main`.
+
+A imagem é construída para as arquiteturas `linux/amd64` e `linux/arm64`.
+
+Imagem utilizada:
+
+```text
+ghcr.io/joaoluisgserra-create/projeto-final-dosi
+```
+
+As imagens são identificadas através do SHA do commit, permitindo relacionar cada versão publicada com o respetivo código.
+
+## 6. Colaboração e proteção da branch main
+
+O desenvolvimento é realizado através de Git e GitHub, com colaboração entre os elementos do grupo e utilização de Pull Requests.
+
+Foi criado um Ruleset para proteger a branch `main`, com as seguintes condições:
+
+- Exigir Pull Requests antes da integração.
+- Exigir pelo menos uma aprovação.
+- Invalidar aprovações anteriores quando são enviados novos commits.
+- Exigir que o check `validar` do GitHub Actions termine com sucesso.
+- Bloquear force pushes.
+- Impedir a eliminação da branch protegida.
+
+## 7. Implementação nas máquinas virtuais
+
+A solução foi instalada em duas máquinas virtuais com Alpine Linux.
+
+| Máquina | Responsável | IP |
+|---|---|---|
+| VM01 | Luís | `192.168.0.29` |
+| VM02 | Frederico | `192.168.1.101` |
+
+O portal está disponível nos seguintes endereços:
+
+- VM01: http://192.168.0.29:8088
+- VM02: http://192.168.1.101:8088
+
+### 7.1. Ficheiros utilizados
+
+Foram utilizados os seguintes ficheiros:
+
+- `compose.vm.yaml`
+- `vm/atualizar.sh`
+- `vm/configurar.sh`
+
+### 7.2. Configuração inicial
+
+Nas máquinas virtuais foi instalado o `curl`:
+
+```sh
+apk add --no-cache curl
+```
+
+Depois, foi executado o script de configuração, indicando o nome da imagem:
+
+```sh
+sh /root/vm/configurar.sh ghcr.io/joaoluisgserra-create/projeto-final-dosi
+```
+
+Este processo prepara a pasta `/opt/dosi08`, instala os ficheiros necessários e configura a tarefa periódica de atualização.
+
+### 7.3. Primeira publicação
+
+A primeira atualização foi iniciada com:
+
+```sh
+sh /opt/dosi08/atualizar.sh
+```
+
+O serviço é executado através do Docker Compose e disponibilizado na porta `8088`.
+
+## 8. Integração no servidor do docente
+
+Esta secção descreve o procedimento para preparar um servidor Linux e configurar o portal como destino automático da pipeline.
+
+### 8.1. Preparação do servidor
+
+O servidor deverá dispor de:
+
+- Sistema operativo Linux.
+- Docker instalado e em funcionamento.
+- Docker Compose disponível através do comando `docker compose`.
+- Ligação à Internet.
+- Acesso ao GitHub Container Registry.
+
+Deverá também ser criada a pasta de trabalho:
+
+```sh
+mkdir -p /root/vm
+```
+
+### 8.2. Obtenção do projeto
+
+Obter o repositório:
+
+```sh
+git clone https://github.com/joaoluisgserra-create/projeto-final-dosi.git
+```
+
+Entrar na pasta:
+
+```sh
+cd projeto-final-dosi
+```
+
+### 8.3. Preparação dos ficheiros
+
+Transferir para o servidor os seguintes ficheiros:
+
+- `compose.vm.yaml`
+- `vm/atualizar.sh`
+- `vm/configurar.sh`
+
+Os ficheiros devem ficar disponíveis nos caminhos esperados pelos comandos seguintes.
+
+### 8.4. Configuração da imagem
+
+A imagem utilizada pelo projeto é:
+
+```text
+ghcr.io/joaoluisgserra-create/projeto-final-dosi
+```
+
+A configuração inicial é realizada através do comando:
+
+```sh
+sh /root/vm/configurar.sh ghcr.io/joaoluisgserra-create/projeto-final-dosi
+```
+
+O script guarda a referência da imagem em:
+
+```text
+/opt/dosi08/imagem
+```
+
+O ficheiro `compose.vm.yaml` define a porta de publicação:
+
+```text
+8088
+```
+
+A pasta de instalação utilizada pelos scripts é:
+
+```text
+/opt/dosi08
+```
+
+### 8.5. Acesso ao registo de imagens
+
+O servidor necessita de conseguir obter a imagem publicada no GHCR.
+
+Se o repositório de imagens exigir autenticação, deverá ser configurado o acesso ao registo antes da primeira atualização.
+
+### 8.6. Primeira publicação e agendamento
+
+Executar a primeira atualização:
+
+```sh
+sh /opt/dosi08/atualizar.sh
+```
+
+O script obtém a imagem indicada, verifica a versão e cria ou atualiza o serviço através do Docker Compose.
+
+O script de configuração prepara o agendamento periódico através do cron, com execução de minuto a minuto.
+
+O comando configurado é:
+
+```sh
+/bin/sh /opt/dosi08/atualizar.sh >> /var/log/dosi08.log 2>&1
+```
+
+### 8.7. Verificação da versão
+
+Para consultar a versão disponibilizada pelo portal:
+
+```sh
+curl -fsS http://127.0.0.1:8088/versao.json
+```
+
+Resultado esperado:
+
+```json
+{
+  "commit": "SHA_COMPLETO_DO_COMMIT"
+}
+```
+
+O valor apresentado corresponde ao commit utilizado para construir a versão instalada.
+
+Para consultar o estado dos contentores:
+
+```sh
+docker ps
+```
+
+### 8.8. Atualização automática
+
+Depois da configuração inicial, o servidor verifica periodicamente se existe uma imagem mais recente.
+
+Quando é publicada uma nova versão na branch `main`, a pipeline constrói e publica a imagem no GHCR.
+
+Na execução seguinte do agendamento, o script de atualização verifica a imagem publicada e atualiza o serviço caso exista uma versão diferente.
+
+Não é necessário copiar manualmente os ficheiros nem executar manualmente o script após cada publicação.
+
+### 8.9. Fixar uma versão
+
+As imagens publicadas são identificadas pelo SHA do commit.
+
+Para utilizar uma versão específica, deverá ser selecionada a imagem correspondente ao SHA pretendido e utilizada essa referência na configuração do serviço.
+
+A versão escolhida deve ser mantida como referência de publicação, evitando que o processo automático substitua a versão pretendida.
+
+### 8.10. Parar ou remover a instância
+
+Para parar o serviço:
+
+```sh
+cd /opt/dosi08
+IMAGEM_PORTAL="$(cat /opt/dosi08/imagem)" docker compose -f compose.vm.yaml down
+```
+
+Para remover a instância, depois de parar o serviço, podem também ser removidos os ficheiros de configuração e o agendamento correspondente.
+
+### 8.11. Recuperação em caso de falha
+
+O script `atualizar.sh` inclui mecanismos de verificação da imagem e da versão instalada.
+
+Se a atualização falhar, o script tenta repor a imagem anterior.
+
+A recuperação deve ser confirmada através da consulta da versão:
+
+```sh
+curl -fsS http://127.0.0.1:8088/versao.json
+```
+
+## 9. Testes e evidências
+
+Foram realizados testes de publicação de novas versões através de alterações ao ficheiro `site/index.html`, seguidas de commits e publicação na branch `main`.
+
+Foi confirmada a execução da pipeline e a atualização automática das máquinas virtuais.
+
+No segundo teste automático, foi confirmada a versão correspondente ao commit:
+
+```text
+8a2a45fd4cd044b0092b7c7ea5c8ad35ea0ae55f
+```
+
+As seguintes experiências encontram-se previstas e serão documentadas após a sua realização:
+
+- **Experiência A:** falha de um teste numa Pull Request e confirmação do bloqueio da integração.
+- **Experiência B:** máquina virtual desligada durante uma publicação e atualização após voltar a arrancar.
+- **Experiência C:** falha do health check e tentativa de recuperação da versão funcional.
+
+## 10. Contributos
+
+O projeto foi desenvolvido em colaboração por dois elementos:
+
+- Luís — desenvolvimento, configuração e validação da solução na VM01.
+- Frederico — colaboração no desenvolvimento e configuração da solução na VM02.
+
+A colaboração foi realizada através do GitHub, com utilização de branches, Pull Requests e revisão entre elementos.
+
+## 11. Preparação da entrega final
+
+A entrega final deverá incluir:
+
+- Código-fonte.
+- Testes automáticos.
+- README.
+- Dockerfile.
+- Ficheiros Docker Compose.
+- Workflow do GitHub Actions.
+- Scripts de configuração e atualização.
+- Evidências das experiências realizadas.
+- SHA completo do commit entregue.
+- Referência da imagem GHCR e respetivo digest.
+- Tag `entrega-v1.0`.
+
+Não deverão ser incluídos discos das máquinas virtuais, dependências desnecessárias ou credenciais.
+
+## 12. Conclusão
+
+O projeto implementa um processo automatizado de validação, construção, publicação e atualização de uma aplicação web.
+
+A utilização do GitHub Actions, Docker, GHCR e máquinas virtuais Alpine permite automatizar a entrega de novas versões e identificar a versão instalada através do SHA do commit.
+
+A proteção da branch `main` reforça o processo de colaboração, exigindo revisão por outro elemento e aprovação da pipeline antes da integração das alterações.
+
+As experiências finais e a preparação das evidências permitirão completar a validação e a entrega do projeto.
