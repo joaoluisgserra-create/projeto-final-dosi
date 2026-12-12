@@ -2,7 +2,7 @@
 
 ## 1. Objetivo
 
-O objetivo deste projeto é desenvolver e disponibilizar um portal web, utilizando ferramentas e práticas de DevOps para automatizar a validação, construção, publicação e atualização da aplicação.
+O objetivo deste projeto é desenvolver e disponibilizar um portal web, utilizando ferramentas e práticas de DevOps para automatizar os processos de validação, construção, publicação e atualização da aplicação.
 
 A solução utiliza GitHub Actions para executar a pipeline CI/CD, Docker para construir e executar a aplicação e GitHub Container Registry (GHCR) para armazenar as imagens.
 
@@ -12,7 +12,7 @@ A aplicação foi preparada para funcionar em máquinas virtuais com Alpine Linu
 
 O projeto disponibiliza um portal web para apresentar os conteúdos da turma.
 
-A aplicação inclui funcionalidades implementadas no âmbito do projeto e testes automáticos para verificar o seu funcionamento.
+A aplicação inclui funcionalidades desenvolvidas no âmbito do projeto e testes automáticos para verificar o seu correto funcionamento.
 
 A validação da aplicação é realizada automaticamente através da pipeline CI/CD.
 
@@ -22,9 +22,9 @@ A validação da aplicação é realizada automaticamente através da pipeline C
 
 - Git e GitHub — controlo de versões e colaboração.
 - GitHub Actions — automatização da pipeline CI/CD.
-- Node.js — execução das verificações, testes e construção.
+- Node.js — execução das verificações, dos testes e do processo de construção.
 - Docker — construção e execução de contentores.
-- Docker Compose — gestão do serviço.
+- Docker Compose — gestão dos serviços.
 - GitHub Container Registry — armazenamento das imagens Docker.
 - Alpine Linux — sistema operativo das máquinas virtuais.
 - Nginx — disponibilização do portal através de HTTP.
@@ -55,13 +55,13 @@ projeto-final-dosi/
 - Node.js 24 ou superior.
 - Docker.
 - Docker Compose.
-- Uma máquina Linux com suporte a Docker.
+- Uma máquina Linux com suporte para Docker.
 - Acesso ao GitHub e ao GitHub Container Registry.
 - Ligação à Internet para obter as imagens publicadas.
 
 ## 4. Execução e testes
 
-Na pasta do projeto, executar:
+Na pasta do projeto, executar os seguintes comandos:
 
 ```bash
 npm run check
@@ -69,13 +69,13 @@ npm test
 npm run build
 ```
 
-Os comandos permitem, respetivamente:
+Estes comandos permitem, respetivamente:
 
 - Verificar a sintaxe dos ficheiros JavaScript.
 - Executar os testes automáticos.
 - Construir a aplicação.
 
-Para executar a aplicação em modo de desenvolvimento:
+Para executar a aplicação em ambiente de desenvolvimento:
 
 ```bash
 npm run dev
@@ -96,12 +96,12 @@ Está organizada em dois trabalhos.
 O trabalho `validar` executa:
 
 1. Verificação da sintaxe JavaScript.
-2. Testes automáticos.
+2. Execução dos testes automáticos.
 3. Construção da aplicação.
 
 ### 5.2. Publicação da imagem
 
-O trabalho `publicar-imagem` constrói e publica a imagem Docker no GHCR após alterações integradas na branch `main`.
+O trabalho `publicar-imagem` constrói e publica a imagem Docker no GHCR após a integração de alterações na branch `main`.
 
 A imagem é construída para as arquiteturas `linux/amd64` e `linux/arm64`.
 
@@ -111,19 +111,19 @@ Imagem utilizada:
 ghcr.io/joaoluisgserra-create/projeto-final-dosi
 ```
 
-As imagens são identificadas através do SHA do commit, permitindo relacionar cada versão publicada com o respetivo código.
+As imagens são identificadas através do SHA do commit, permitindo relacionar cada versão publicada com a respetiva versão do código-fonte.
 
 ## 6. Colaboração e proteção da branch main
 
-O desenvolvimento é realizado através de Git e GitHub, com colaboração entre os elementos do grupo e utilização de Pull Requests.
+O desenvolvimento é realizado através do Git e do GitHub, com colaboração entre os elementos do grupo e utilização de Pull Requests.
 
 Foi criado um Ruleset para proteger a branch `main`, com as seguintes condições:
 
-- Exigir Pull Requests antes da integração.
+- Exigir Pull Requests antes da integração de alterações.
 - Exigir pelo menos uma aprovação.
 - Invalidar aprovações anteriores quando são enviados novos commits.
-- Exigir que o check `validar` do GitHub Actions termine com sucesso.
-- Bloquear force pushes.
+- Exigir que a verificação `validar` do GitHub Actions termine com sucesso.
+- Bloquear alterações através de force push.
 - Impedir a eliminação da branch protegida.
 
 ## 7. Implementação nas máquinas virtuais
@@ -156,7 +156,7 @@ Nas máquinas virtuais foi instalado o `curl`:
 apk add --no-cache curl
 ```
 
-Depois, foi executado o script de configuração, indicando o nome da imagem:
+De seguida, foi executado o script de configuração, indicando o nome da imagem:
 
 ```sh
 sh /root/vm/configurar.sh ghcr.io/joaoluisgserra-create/projeto-final-dosi
@@ -176,7 +176,7 @@ O serviço é executado através do Docker Compose e disponibilizado na porta `8
 
 ## 8. Integração no servidor do docente
 
-Esta secção descreve o procedimento para preparar um servidor Linux e configurar o portal como destino automático da pipeline.
+Esta secção descreve o procedimento necessário para preparar um servidor Linux e configurar o portal como destino automático da pipeline.
 
 ### 8.1. Preparação do servidor
 
@@ -341,21 +341,61 @@ curl -fsS http://127.0.0.1:8088/versao.json
 
 ## 9. Testes e evidências
 
-Foram realizados testes de publicação de novas versões através de alterações ao ficheiro `site/index.html`, seguidas de commits e publicação na branch `main`.
+Foram realizadas três experiências para validar o comportamento da solução perante diferentes situações de falha e atualização.
 
-Foi confirmada a execução da pipeline e a atualização automática das máquinas virtuais.
+### 9.1. Experiência A — Falha na validação CI
 
-No segundo teste automático, foi confirmada a versão correspondente ao commit:
+Foi introduzida intencionalmente uma alteração incorreta na função `contarProjetos`, provocando a falha do teste automático de contagem.
 
-```text
-8a2a45fd4cd044b0092b7c7ea5c8ad35ea0ae55f
-```
+A Pull Request foi submetida e a pipeline GitHub Actions detetou a falha no trabalho `validar`, impedindo a integração da alteração na branch `main`.
 
-As seguintes experiências encontram-se previstas e serão documentadas após a sua realização:
+Após a identificação e correção do problema, os testes automáticos foram executados novamente, tendo os 22 testes passado com sucesso.
 
-- **Experiência A:** falha de um teste numa Pull Request e confirmação do bloqueio da integração.
-- **Experiência B:** máquina virtual desligada durante uma publicação e atualização após voltar a arrancar.
-- **Experiência C:** falha do health check e tentativa de recuperação da versão funcional.
+A Pull Request foi posteriormente aprovada por outro elemento do grupo e integrada na branch `main`.
+
+**Resultado:** Foi comprovado que uma alteração que não passa nos testes não pode ser integrada na branch principal, mantendo-se a versão funcional em serviço.
+
+### 9.2. Experiência B — Máquina virtual desligada durante uma publicação
+
+Nesta experiência, uma das máquinas virtuais foi desligada durante a publicação de uma nova versão da aplicação.
+
+A outra máquina virtual permaneceu ligada e conseguiu obter automaticamente a nova imagem Docker publicada no GitHub Container Registry (GHCR), atualizando a aplicação com sucesso.
+
+Posteriormente, a máquina virtual que tinha permanecido desligada foi novamente iniciada.
+
+Através do mecanismo de atualização periódica, esta máquina verificou a existência de uma versão mais recente no GHCR e atualizou automaticamente a aplicação, sem necessidade de intervenção manual.
+
+**Resultado:** Foi comprovado que uma máquina virtual desligada durante uma publicação consegue recuperar o atraso e alcançar automaticamente a versão mais recente após voltar a estar disponível.
+
+### 9.3. Experiência C — Falha do Healthcheck e recuperação automática (Rollback)
+
+Nesta experiência, foi alterado intencionalmente o `HEALTHCHECK` do `Dockerfile`, substituindo a verificação HTTP original por `CMD exit 1`, provocando a falha da verificação de saúde do contentor.
+
+Após a integração da alteração na branch `main`, a pipeline GitHub Actions validou e publicou a nova imagem Docker no GHCR.
+
+A VM02 obteve automaticamente a nova imagem e tentou atualizar a aplicação. No entanto, o contentor ficou com o estado `unhealthy`, fazendo com que a atualização fosse considerada falhada.
+
+O script `atualizar.sh` detetou a falha e iniciou automaticamente o mecanismo de recuperação, repondo a imagem Docker anteriormente funcional.
+
+A recuperação foi confirmada através dos registos:
+
+- `FALHA NO DEPLOY`: identificação da falha na nova versão.
+- `RECUPERAÇÃO CONCLUÍDA`: reposição da imagem anterior.
+- Estado do contentor: `Healthy`.
+
+A versão recuperada foi confirmada através do endpoint `/versao.json`, que devolveu o commit:
+
+`de77694782db7a41d543bd9e4e9bc065d37b91ad`
+
+Posteriormente, o `HEALTHCHECK` original foi restaurado no `Dockerfile`. A correção foi integrada através de uma Pull Request aprovada e a pipeline voltou a concluir com sucesso.
+
+A nova imagem foi publicada com o commit:
+
+`2dcec2609432c7fdc66ffd46318d0dba62888190`
+
+Finalmente, ambas as máquinas virtuais atualizaram automaticamente para essa versão, tendo sido confirmado o mesmo SHA através do endpoint `/versao.json` nas duas VMs.
+
+**Resultado:** Foi comprovado que, perante uma falha de saúde durante uma atualização, o sistema consegue detetar o problema, recuperar automaticamente a imagem anterior funcional e voltar a atualizar corretamente após a correção.
 
 ## 10. Contributos
 
@@ -364,7 +404,7 @@ O projeto foi desenvolvido em colaboração por dois elementos:
 - Luís — desenvolvimento, configuração e validação da solução na VM01.
 - Frederico — colaboração no desenvolvimento e configuração da solução na VM02.
 
-A colaboração foi realizada através do GitHub, com utilização de branches, Pull Requests e revisão entre elementos.
+A colaboração foi realizada através do GitHub, com utilização de branches, Pull Requests e revisão entre os elementos do grupo.
 
 ## 11. Preparação da entrega final
 
@@ -386,18 +426,12 @@ Não deverão ser incluídos discos das máquinas virtuais, dependências desnec
 
 ## 12. Conclusão
 
-O projeto implementa um processo automatizado de validação, construção, publicação e atualização de uma aplicação web.
+O projeto implementa um processo automático de validação, construção, publicação e atualização de uma aplicação web.
 
 A utilização do GitHub Actions, Docker, GHCR e máquinas virtuais Alpine permite automatizar a entrega de novas versões e identificar a versão instalada através do SHA do commit.
 
 A proteção da branch `main` reforça o processo de colaboração, exigindo revisão por outro elemento e aprovação da pipeline antes da integração das alterações.
 
-As experiências finais e a preparação das evidências permitirão completar a validação e a entrega do projeto.
+As três experiências realizadas permitiram validar o comportamento da solução perante falhas na validação CI, indisponibilidade temporária de uma máquina virtual e falhas no Healthcheck durante uma atualização.
 
-## Experiência A — Falha na validação CI
-
-Foi introduzida intencionalmente uma alteração incorreta na função `contarProjetos`, provocando a falha do teste automático de contagem.
-
-A pipeline GitHub Actions detetou a falha no job `validar`, impedindo a validação da Pull Request.
-
-Após a correção da função, os 22 testes automáticos passaram novamente.
+Desta forma, foi possível demonstrar a capacidade de recuperação automática e de atualização das máquinas virtuais após a publicação de novas versões.
