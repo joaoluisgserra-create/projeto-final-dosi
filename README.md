@@ -134,11 +134,13 @@ A solução foi instalada em duas máquinas virtuais com Alpine Linux.
 |---|---|---|
 | VM01 | Luís | `192.168.0.29` |
 | VM02 | Frederico | `192.168.1.101` |
+| VM03 | João Pedro Martins Gonçalves | `192.168.1.90` |
 
 O portal está disponível nos seguintes endereços:
 
 - VM01: http://192.168.0.29:8088
 - VM02: http://192.168.1.101:8088
+- VM03: http://192.168.1.90:8088
 
 ### 7.1. Ficheiros utilizados
 
@@ -403,6 +405,7 @@ O projeto foi desenvolvido em colaboração por dois elementos:
 
 - Luís — desenvolvimento, configuração e validação da solução na VM01.
 - Frederico — colaboração no desenvolvimento e configuração da solução na VM02.
+- João Pedro Martins Gonçalves (n.º 27109) — configuração da VM03 com Alpine Linux e Docker, validação da aplicação e atualização da documentação.
 
 A colaboração foi realizada através do GitHub, com utilização de branches, Pull Requests e revisão entre os elementos do grupo.
 
