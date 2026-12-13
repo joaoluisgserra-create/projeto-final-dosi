@@ -1,4 +1,7 @@
-# Projeto Final DOSI08 — Portal da Turma
+# Projeto Final 
+Luís Serra 27103
+Frederico Flores 27101
+João Gonçalves 27109
 
 ## 1. Objetivo
 
