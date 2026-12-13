@@ -20,11 +20,11 @@ export const projetos = [
 ];
 
 export const LIMITE_TITULO = 100;
-export const TAMANHO_MINIMO_TITULO = 60;
+export const TAMANHO_MINIMO_TITULO = 10;
 export const LIMITE_CATEGORIA = 30;
-export const TAMANHO_MINIMO_CATEGORIA = 20;
+export const TAMANHO_MINIMO_CATEGORIA = 10;
 export const LIMITE_DESCRICAO = 200;
-export const TAMANHO_MINIMO_DESCRICAO = 20;
+export const TAMANHO_MINIMO_DESCRICAO = 10;
 
 export function filtrarProjetos(lista, termo = '') {
   const pesquisa = termo.trim().toLocaleLowerCase('pt-PT');
